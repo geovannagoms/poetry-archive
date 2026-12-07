@@ -1,5 +1,6 @@
 // editor.js — formulário para escrever e editar poemas.
 import { getById, save } from '../services/poems.js';
+import { getAll as getAllEras } from '../services/eras.js';
 import { el } from '../utils/dom.js';
 import { todayISO } from '../utils/date.js';
 import { formatWordCount } from '../utils/text.js';
@@ -32,6 +33,9 @@ export async function renderEditor(view, id) {
             <option value="arquivado">Arquivado</option>
           </select>
         </label>
+        <label class="field">Era
+          <select name="era_id"><option value="">Sem era</option></select>
+        </label>
       </div>
       <label class="field">Poema
         <textarea name="content" rows="16" required></textarea>
@@ -50,6 +54,14 @@ export async function renderEditor(view, id) {
   form.original_date.value = poem ? poem.original_date : todayISO();
   form.status.value = poem ? poem.status : 'rascunho';
   form.content.value = poem ? poem.content : '';
+
+  // Preenche a lista de eras (os nomes entram como texto, nunca como HTML)
+  for (const era of await getAllEras()) {
+    const option = el('option', null, era.name);
+    option.value = era.id;
+    form.era_id.append(option);
+  }
+  form.era_id.value = poem?.era_id || '';
 
   const wordCount = view.querySelector('#word-count');
   const dirtyNote = view.querySelector('#dirty-note');
@@ -83,6 +95,7 @@ export async function renderEditor(view, id) {
       title: form.title.value.trim(),
       original_date: form.original_date.value,
       status: form.status.value,
+      era_id: form.era_id.value || null, // "Sem era" vira null
       content: form.content.value,
     };
     if (poem) data.id = poem.id;

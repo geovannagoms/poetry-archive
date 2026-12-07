@@ -5,6 +5,7 @@
 import { renderLibrary } from './modules/library.js';
 import { renderPoem } from './modules/reader.js';
 import { renderEditor } from './modules/editor.js';
+import { renderEras, renderEraEditor } from './modules/eras.js';
 
 const views = document.querySelectorAll('.view');
 const links = document.querySelectorAll('.nav-link');
@@ -12,10 +13,16 @@ const pageTitle = document.getElementById('page-title');
 const menuButton = document.getElementById('menu-button');
 
 // Seções que o JavaScript preenche a cada visita
-const renderers = { biblioteca: renderLibrary, poema: renderPoem, editor: renderEditor };
+const renderers = {
+  biblioteca: renderLibrary,
+  poema: renderPoem,
+  editor: renderEditor,
+  eras: renderEras,
+  era: renderEraEditor,
+};
 
 // Em "poema" e "editor", o item do menu destacado é "Biblioteca"
-const menuParent = { poema: 'biblioteca', editor: 'biblioteca' };
+const menuParent = { poema: 'biblioteca', editor: 'biblioteca', era: 'eras' };
 
 async function showView() {
   // "#poema/123" vira route = "poema" e id = "123"

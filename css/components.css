@@ -247,13 +247,14 @@ a.button {
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: var(--space-2);
 }
 
 .editor-footer {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-1);
 }
 
@@ -339,4 +340,55 @@ a.button {
   font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.2;
+}
+
+/* ---------- Eras (Fase 3) ---------- */
+.empty .button {
+  margin-top: var(--space-2);
+}
+
+/* A cor vem da variável --era-color, definida pelo JavaScript em cada elemento */
+.era-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.era-tag::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--era-color);
+}
+
+.era-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.era-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-beige);
+  border-left: 6px solid var(--era-color);
+  border-radius: var(--radius);
+}
+
+.era-name {
+  font-size: 1.7rem;
+}
+
+.era-description {
+  max-width: 36rem;
+  margin-top: var(--space-1);
+}
+
+.field input[type="color"] {
+  height: 2.6rem;
+  padding: 0.2rem;
 }

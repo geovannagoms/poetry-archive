@@ -63,3 +63,9 @@ export async function remove(id) {
 export function compareChronologically(a, b) {
   return a.original_date.localeCompare(b.original_date) || a.created_at.localeCompare(b.created_at);
 }
+
+// Tira a era de todos os poemas que a usavam (chamado ao excluir uma era).
+// No Supabase isso será automático (chave estrangeira com "on delete set null").
+export async function clearEra(eraId) {
+  writeAll(readAll().map((poem) => (poem.era_id === eraId ? { ...poem, era_id: null } : poem)));
+}

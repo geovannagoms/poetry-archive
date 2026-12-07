@@ -1,6 +1,7 @@
 // reader.js — a página de leitura de um poema.
 import { getAll, getById, compareChronologically, STATUS_LABELS } from '../services/poems.js';
-import { el } from '../utils/dom.js';
+import { getById as getEraById } from '../services/eras.js';
+import { el, createEraTag } from '../utils/dom.js';
 import { formatDate } from '../utils/date.js';
 import { formatWordCount } from '../utils/text.js';
 
@@ -20,6 +21,9 @@ export async function renderPoem(view, id) {
     el('span', null, STATUS_LABELS[poem.status]),
     el('span', null, formatWordCount(poem.content))
   );
+
+  const era = poem.era_id ? await getEraById(poem.era_id) : null;
+  if (era) meta.append(createEraTag(era));
 
   const edit = el('a', 'button button-primary', 'Editar');
   edit.href = `#editor/${poem.id}`;
