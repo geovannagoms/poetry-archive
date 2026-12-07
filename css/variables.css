@@ -1,0 +1,20 @@
+/* variables.css — as "peças" do visual: cores, fontes e espaçamentos.
+   Mudou um valor aqui, mudou o site inteiro. */
+:root {
+  /* Cores (paleta definida no README) */
+  --color-cream: #f3efe7; /* fundo principal */
+  --color-beige: #e6dfd2; /* superfícies secundárias */
+  --color-brown: #292321; /* texto principal */
+  --color-burgundy: #713b46; /* destaque (cor de assinatura) */
+  --color-taupe: #a18a78; /* detalhes e elementos secundários */
+
+  /* Fontes */
+  --font-serif: "Cormorant Garamond", Georgia, serif; /* títulos e poemas */
+  --font-sans: "Inter", system-ui, sans-serif; /* interface */
+
+  /* Espaçamentos */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+}

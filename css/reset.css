@@ -1,0 +1,6 @@
+/* reset.css — limpa os estilos padrão do navegador para começarmos do zero. */
+*, *::before, *::after {
+  box-sizing: border-box; /* padding e borda entram na largura do elemento */
+  margin: 0;
+  padding: 0;
+}
