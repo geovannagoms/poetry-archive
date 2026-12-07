@@ -1,4 +1,4 @@
-/* global.css — estilos base: fundo, texto e títulos. */
+/* global.css — estilos base: fundo, texto, títulos e foco do teclado. */
 body {
   background: var(--color-cream);
   color: var(--color-brown);
@@ -12,18 +12,8 @@ h1, h2, h3 {
   line-height: 1.15;
 }
 
-h1 {
-  font-size: 3.5rem;
-  color: var(--color-burgundy);
-}
-
-p {
-  margin-top: var(--space-2);
-}
-
-/* Provisório: centraliza o conteúdo até criarmos o layout de verdade. */
-main {
-  max-width: 40rem;
-  margin: var(--space-4) auto;
-  padding: 0 var(--space-3);
+/* Contorno visível ao navegar pelo teclado (acessibilidade) */
+:focus-visible {
+  outline: 2px solid var(--color-burgundy);
+  outline-offset: 2px;
 }

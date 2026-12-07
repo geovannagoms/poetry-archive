@@ -1,0 +1,151 @@
+/* components.css — peças reutilizáveis: marca, menu, botões, busca, estados vazios. */
+.brand {
+  display: block;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-taupe);
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-burgundy);
+  text-decoration: none;
+}
+
+.nav-list {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.nav-link {
+  display: block;
+  padding: 0.6rem var(--space-2);
+  border-left: 3px solid transparent;
+  color: var(--color-brown);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--color-cream);
+}
+
+/* A seção atual é marcada pelo JavaScript com aria-current="page" */
+.nav-link[aria-current="page"] {
+  background: var(--color-cream);
+  border-left-color: var(--color-burgundy);
+  color: var(--color-burgundy);
+  font-weight: 500;
+}
+
+.button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--color-burgundy);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-burgundy);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--color-burgundy);
+  color: var(--color-cream);
+}
+
+.button:hover {
+  opacity: 0.88;
+}
+
+.menu-button {
+  display: none; /* só aparece no celular (responsive.css) */
+}
+
+.search input {
+  width: 16rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-taupe);
+  border-radius: var(--radius);
+  background: var(--color-cream);
+  color: var(--color-brown);
+}
+
+.search input::placeholder {
+  color: var(--color-brown-soft);
+}
+
+.view h2 {
+  font-size: 2.4rem;
+}
+
+.lead {
+  max-width: 38rem;
+  margin-top: var(--space-1);
+  color: var(--color-brown-soft);
+}
+
+.empty {
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-beige);
+  border: 1px dashed var(--color-taupe);
+  border-radius: var(--radius);
+  color: var(--color-brown-soft);
+}
+
+.empty-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--color-brown);
+}
+
+/* Resumo do dashboard: três blocos separados por linhas finas */
+.summary {
+  display: flex;
+  margin-top: var(--space-3);
+  border-block: 1px solid var(--color-taupe);
+}
+
+.summary > div {
+  flex: 1;
+  padding: var(--space-3);
+}
+
+.summary > div + div {
+  border-left: 1px solid var(--color-taupe);
+}
+
+.summary-value {
+  font-family: var(--font-serif);
+  font-size: 3.2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-burgundy);
+}
+
+.summary-label {
+  color: var(--color-brown-soft);
+}
+
+/* Acessibilidade: link para pular a navegação e texto só para leitores de tela */
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+
+.skip-link:focus {
+  left: var(--space-2);
+  top: var(--space-2);
+  z-index: 20;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-cream);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

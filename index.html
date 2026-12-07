@@ -1,27 +1,113 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Poetry Archive</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Poetry Archive</title>
 
-    <!-- Fontes: Cormorant Garamond (títulos) e Inter (interface) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+  <!-- Fontes: Cormorant Garamond (títulos) e Inter (interface) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 
-    <!-- A ordem importa: variáveis primeiro, depois reset, depois estilos globais -->
-    <link rel="stylesheet" href="css/variables.css" />
-    <link rel="stylesheet" href="css/reset.css" />
-    <link rel="stylesheet" href="css/global.css" />
-  </head>
-  <body>
-    <main>
-      <h1>poetry archive</h1>
-      <p>a memória de uma escrita, organizada em um só lugar.</p>
-    </main>
-  </body>
+  <!-- A ordem importa: cada arquivo pode usar o que veio antes -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <div class="app">
+    <!-- Barra lateral -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard">Poetry Archive</a>
+      <nav aria-label="Principal">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#dashboard">Dashboard</a></li>
+          <li><a class="nav-link" href="#biblioteca">Biblioteca</a></li>
+          <li><a class="nav-link" href="#eras">Eras</a></li>
+          <li><a class="nav-link" href="#categorias">Categorias</a></li>
+          <li><a class="nav-link" href="#colecoes">Coleções</a></li>
+          <li><a class="nav-link" href="#estatisticas">Estatísticas</a></li>
+          <li><a class="nav-link" href="#linha-do-tempo">Linha do tempo</a></li>
+          <li><a class="nav-link" href="#configuracoes">Configurações</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <!-- Cabeçalho (informações do usuário entram na Fase 4, com o login) -->
+      <header class="topbar">
+        <button class="button menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <h1 class="topbar-title" id="page-title">Dashboard</h1>
+        <form class="search" role="search">
+          <label class="visually-hidden" for="busca">Buscar poemas</label>
+          <input id="busca" type="search" placeholder="Buscar poemas">
+        </form>
+        <button class="button button-primary" type="button">Novo poema</button>
+      </header>
+
+      <!-- Área principal: uma seção por módulo; o JavaScript mostra só a atual -->
+      <main class="content" id="conteudo">
+        <section class="view" id="view-dashboard" data-title="Dashboard">
+          <h2>Seu acervo</h2>
+          <p class="lead">Uma visão geral da sua produção. Os números aparecem quando houver poemas cadastrados.</p>
+          <div class="summary">
+            <div><p class="summary-value">—</p><p class="summary-label">Poemas</p></div>
+            <div><p class="summary-value">—</p><p class="summary-label">Eras</p></div>
+            <div><p class="summary-value">—</p><p class="summary-label">Categorias</p></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-biblioteca" data-title="Biblioteca" hidden>
+          <h2>Biblioteca</h2>
+          <p class="lead">Todos os seus poemas, com título, data, era e categorias.</p>
+          <div class="empty"><p class="empty-title">Nenhum poema por aqui ainda.</p><p>A biblioteca é construída na Fase 2.</p></div>
+        </section>
+
+        <section class="view" id="view-eras" data-title="Eras" hidden>
+          <h2>Eras</h2>
+          <p class="lead">As fases da sua escrita, cada uma com nome, período e cor.</p>
+          <div class="empty"><p class="empty-title">Nenhuma era criada.</p><p>As eras chegam na Fase 3.</p></div>
+        </section>
+
+        <section class="view" id="view-categorias" data-title="Categorias" hidden>
+          <h2>Categorias</h2>
+          <p class="lead">Temas amplos e palavras-chave para classificar os poemas.</p>
+          <div class="empty"><p class="empty-title">Nenhuma categoria criada.</p><p>Categorias e palavras-chave chegam na Fase 3.</p></div>
+        </section>
+
+        <section class="view" id="view-colecoes" data-title="Coleções" hidden>
+          <h2>Coleções</h2>
+          <p class="lead">Agrupamentos opcionais de poemas.</p>
+          <div class="empty"><p class="empty-title">Nenhuma coleção criada.</p><p>As coleções chegam na Fase 3.</p></div>
+        </section>
+
+        <section class="view" id="view-estatisticas" data-title="Estatísticas" hidden>
+          <h2>Estatísticas</h2>
+          <p class="lead">Números e gráficos calculados a partir dos seus poemas reais.</p>
+          <div class="empty"><p class="empty-title">Ainda não há dados para analisar.</p><p>As estatísticas chegam na Fase 6.</p></div>
+        </section>
+
+        <section class="view" id="view-linha-do-tempo" data-title="Linha do tempo" hidden>
+          <h2>Linha do tempo</h2>
+          <p class="lead">A trajetória da sua escrita, poema a poema.</p>
+          <div class="empty"><p class="empty-title">A linha do tempo está vazia.</p><p>Ela chega na Fase 7.</p></div>
+        </section>
+
+        <section class="view" id="view-configuracoes" data-title="Configurações" hidden>
+          <h2>Configurações</h2>
+          <p class="lead">Preferências do acervo.</p>
+          <div class="empty"><p class="empty-title">Nada para ajustar por enquanto.</p></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
 </html>
