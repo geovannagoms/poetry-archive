@@ -1,0 +1,59 @@
+// poems.js — a "porta de entrada" para os dados dos poemas.
+// Os outros arquivos só chamam estas funções e não sabem ONDE os dados ficam.
+//
+// POR ENQUANTO os poemas ficam no localStorage (memória do navegador, só neste computador).
+// Na Fase 4, trocaremos o miolo destas funções pelo Supabase, sem mexer no resto do código.
+// Por isso as funções já são "async": falar com um banco leva tempo, e assim já nascem prontas.
+//
+// Os nomes dos campos seguem a tabela "poems" do README.
+
+const STORAGE_KEY = 'poetry-archive:poems';
+
+export const STATUS_LABELS = {
+  rascunho: 'Rascunho',
+  concluido: 'Concluído',
+  arquivado: 'Arquivado',
+};
+
+function readAll() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAll(poems) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(poems));
+}
+
+export async function getAll() {
+  return readAll();
+}
+
+export async function getById(id) {
+  return readAll().find((poem) => poem.id === id);
+}
+
+// Cria o poema (se não tiver id) ou atualiza o existente (se tiver)
+export async function save(data) {
+  const poems = readAll();
+  const now = new Date().toISOString();
+
+  if (data.id) {
+    const index = poems.findIndex((poem) => poem.id === data.id);
+    // created_at e original_date são preservados: só updated_at muda
+    poems[index] = { ...poems[index], ...data, updated_at: now };
+    writeAll(poems);
+    return poems[index];
+  }
+
+  const poem = { ...data, id: crypto.randomUUID(), created_at: now, updated_at: now };
+  poems.push(poem);
+  writeAll(poems);
+  return poem;
+}
+
+export async function remove(id) {
+  writeAll(readAll().filter((poem) => poem.id !== id));
+}

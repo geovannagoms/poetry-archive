@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/responsive.css">
 
-  <script src="js/main.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -50,7 +50,7 @@
           <label class="visually-hidden" for="busca">Buscar poemas</label>
           <input id="busca" type="search" placeholder="Buscar poemas">
         </form>
-        <button class="button button-primary" type="button">Novo poema</button>
+        <a class="button button-primary" href="#editor">Novo poema</a>
       </header>
 
       <!-- Área principal: uma seção por módulo; o JavaScript mostra só a atual -->
@@ -65,11 +65,10 @@
           </div>
         </section>
 
-        <section class="view" id="view-biblioteca" data-title="Biblioteca" hidden>
-          <h2>Biblioteca</h2>
-          <p class="lead">Todos os seus poemas, com título, data, era e categorias.</p>
-          <div class="empty"><p class="empty-title">Nenhum poema por aqui ainda.</p><p>A biblioteca é construída na Fase 2.</p></div>
-        </section>
+        <!-- Estas três seções são preenchidas pelo JavaScript (pasta js/modules) -->
+        <section class="view" id="view-biblioteca" data-title="Biblioteca" hidden></section>
+        <section class="view" id="view-poema" data-title="Poema" hidden></section>
+        <section class="view" id="view-editor" data-title="Editor" hidden></section>
 
         <section class="view" id="view-eras" data-title="Eras" hidden>
           <h2>Eras</h2>

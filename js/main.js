@@ -1,35 +1,46 @@
-// main.js — navegação entre as seções, sem recarregar a página.
-// Cada link da barra lateral aponta para um "#nome" (ex.: #biblioteca).
-// O navegador avisa quando esse # muda (evento "hashchange") e mostramos a seção certa.
+// main.js — ponto de partida do app: decide qual seção mostrar.
+// Endereços possíveis: #dashboard, #biblioteca, #poema/ID, #editor, #editor/ID ...
+// "import" traz funções de outros arquivos (módulos).
+
+import { renderLibrary } from './modules/library.js';
+import { renderPoem } from './modules/reader.js';
+import { renderEditor } from './modules/editor.js';
 
 const views = document.querySelectorAll('.view');
 const links = document.querySelectorAll('.nav-link');
 const pageTitle = document.getElementById('page-title');
 const menuButton = document.getElementById('menu-button');
 
-function showView() {
-  // Lê o nome na URL; se não existir seção com esse nome, volta ao dashboard
-  let name = location.hash.slice(1) || 'dashboard';
+// Seções que o JavaScript preenche a cada visita
+const renderers = { biblioteca: renderLibrary, poema: renderPoem, editor: renderEditor };
+
+// Em "poema" e "editor", o item do menu destacado é "Biblioteca"
+const menuParent = { poema: 'biblioteca', editor: 'biblioteca' };
+
+async function showView() {
+  // "#poema/123" vira route = "poema" e id = "123"
+  const [route, id] = location.hash.slice(1).split('/');
+  let name = route || 'dashboard';
   if (!document.getElementById('view-' + name)) name = 'dashboard';
 
-  // Mostra só a seção atual
-  views.forEach((view) => {
-    view.hidden = view.id !== 'view-' + name;
+  const view = document.getElementById('view-' + name);
+  if (renderers[name]) await renderers[name](view, id);
+
+  views.forEach((item) => {
+    item.hidden = item !== view;
   });
 
-  // Marca o link atual no menu
+  const menuName = menuParent[name] || name;
   links.forEach((link) => {
-    if (link.getAttribute('href') === '#' + name) {
+    if (link.getAttribute('href') === '#' + menuName) {
       link.setAttribute('aria-current', 'page');
     } else {
       link.removeAttribute('aria-current');
     }
   });
 
-  // Atualiza o título do cabeçalho e da aba do navegador
-  const title = document.getElementById('view-' + name).dataset.title;
-  pageTitle.textContent = title;
-  document.title = title + ' | Poetry Archive';
+  pageTitle.textContent = view.dataset.title;
+  document.title = view.dataset.title + ' | Poetry Archive';
 
   setMenu(false);
   window.scrollTo(0, 0);

@@ -149,3 +149,121 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* ---------- Biblioteca, leitura e editor (Fase 2) ---------- */
+a.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.poem-list {
+  list-style: none;
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-taupe);
+}
+
+.poem-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-taupe);
+}
+
+.poem-title {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-brown);
+  text-decoration: none;
+}
+
+.poem-title:hover {
+  color: var(--color-burgundy);
+}
+
+.poem-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-brown-soft);
+  font-size: 0.9rem;
+}
+
+.poem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* ".view .poem-heading" é mais específico que ".view h2", então vence */
+.view .poem-heading {
+  font-size: 3.2rem;
+  color: var(--color-burgundy);
+}
+
+.poem-text {
+  max-width: 36rem;
+  margin: var(--space-3) 0 var(--space-4);
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  line-height: 1.8;
+  white-space: pre-wrap; /* preserva quebras de linha e espaços do poema */
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 44rem;
+  margin-top: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.field input,
+.field select,
+.field textarea {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-taupe);
+  border-radius: var(--radius);
+  background: var(--color-cream);
+  color: var(--color-brown);
+  font: inherit;
+  font-weight: 400;
+}
+
+.field textarea {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.editor-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.editor-status {
+  margin-right: auto;
+  color: var(--color-brown-soft);
+  font-size: 0.9rem;
+}
+
+#dirty-note {
+  margin-left: var(--space-1);
+  color: var(--color-burgundy);
+}
