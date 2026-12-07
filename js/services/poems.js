@@ -57,3 +57,9 @@ export async function save(data) {
 export async function remove(id) {
   writeAll(readAll().filter((poem) => poem.id !== id));
 }
+
+// Ordem cronológica: pela data em que o poema foi escrito.
+// Se duas datas forem iguais, desempata pelo momento em que foi salvo no app.
+export function compareChronologically(a, b) {
+  return a.original_date.localeCompare(b.original_date) || a.created_at.localeCompare(b.created_at);
+}

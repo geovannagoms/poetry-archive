@@ -1,12 +1,21 @@
 // library.js — a lista de poemas da Biblioteca.
-import { getAll, remove, STATUS_LABELS } from '../services/poems.js';
+import { getAll, remove, compareChronologically, STATUS_LABELS } from '../services/poems.js';
 import { el } from '../utils/dom.js';
 import { formatDate } from '../utils/date.js';
 import { formatWordCount } from '../utils/text.js';
 
+// Formas de ordenar a lista. "compare" diz qual de dois poemas vem primeiro.
+// A ordenação por era entra na Fase 3, quando as eras existirem.
+const SORT_OPTIONS = {
+  'data-desc': { label: 'Mais recentes primeiro', compare: (a, b) => compareChronologically(b, a) },
+  'data-asc': { label: 'Mais antigos primeiro', compare: compareChronologically },
+  titulo: { label: 'Título (A a Z)', compare: (a, b) => a.title.localeCompare(b.title, 'pt-BR') },
+};
+
+let currentSort = 'data-desc'; // lembra a escolha enquanto a página estiver aberta
+
 export async function renderLibrary(view) {
-  // Mais recentes primeiro, pela data em que o poema foi escrito
-  const poems = (await getAll()).sort((a, b) => b.original_date.localeCompare(a.original_date));
+  const poems = await getAll();
 
   view.replaceChildren(el('h2', null, 'Biblioteca'));
 
@@ -19,10 +28,37 @@ export async function renderLibrary(view) {
     return;
   }
 
-  view.append(el('p', 'lead', poems.length === 1 ? '1 poema no acervo.' : `${poems.length} poemas no acervo.`));
   const list = el('ul', 'poem-list');
-  poems.forEach((poem) => list.append(createPoemItem(poem, view)));
-  view.append(list);
+  const fillList = () => {
+    // [...poems] faz uma cópia, para não bagunçar a lista original ao ordenar
+    const sorted = [...poems].sort(SORT_OPTIONS[currentSort].compare);
+    list.replaceChildren(...sorted.map((poem) => createPoemItem(poem, view)));
+  };
+  fillList();
+
+  view.append(createToolbar(poems.length, fillList), list);
+}
+
+function createToolbar(total, onChange) {
+  const toolbar = el('div', 'library-toolbar');
+  const count = el('p', 'library-count', total === 1 ? '1 poema no acervo.' : `${total} poemas no acervo.`);
+
+  const label = el('label', 'sort', 'Ordenar por');
+  const select = el('select');
+  for (const [value, option] of Object.entries(SORT_OPTIONS)) {
+    const item = el('option', null, option.label);
+    item.value = value;
+    select.append(item);
+  }
+  select.value = currentSort;
+  select.addEventListener('change', () => {
+    currentSort = select.value;
+    onChange();
+  });
+
+  label.append(select);
+  toolbar.append(count, label);
+  return toolbar;
 }
 
 function createPoemItem(poem, view) {

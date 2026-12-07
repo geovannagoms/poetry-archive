@@ -267,3 +267,76 @@ a.button {
   margin-left: var(--space-1);
   color: var(--color-burgundy);
 }
+
+/* ---------- Ordenação e navegação entre poemas ---------- */
+.library-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.library-count {
+  color: var(--color-brown-soft);
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-brown-soft);
+  font-size: 0.9rem;
+}
+
+.sort select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-taupe);
+  border-radius: var(--radius);
+  background: var(--color-cream);
+  color: var(--color-brown);
+  font: inherit;
+}
+
+.poem-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  max-width: 36rem;
+  margin-bottom: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-taupe);
+}
+
+.poem-nav a {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  color: var(--color-brown);
+  text-decoration: none;
+}
+
+.poem-nav-prev {
+  grid-column: 1;
+}
+
+.poem-nav-next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.poem-nav a:hover .poem-nav-title {
+  color: var(--color-burgundy);
+}
+
+.poem-nav-label {
+  color: var(--color-brown-soft);
+  font-size: 0.85rem;
+}
+
+.poem-nav-title {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+}

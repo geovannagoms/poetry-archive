@@ -1,5 +1,5 @@
 // reader.js — a página de leitura de um poema.
-import { getById, STATUS_LABELS } from '../services/poems.js';
+import { getAll, getById, compareChronologically, STATUS_LABELS } from '../services/poems.js';
 import { el } from '../utils/dom.js';
 import { formatDate } from '../utils/date.js';
 import { formatWordCount } from '../utils/text.js';
@@ -30,5 +30,29 @@ export async function renderPoem(view, id) {
   // O texto fica em um elemento com white-space: pre-wrap (ver components.css),
   // que preserva as quebras de linha e os espaços do poema.
   article.append(el('h2', 'poem-heading', poem.title), meta, el('div', 'poem-text', poem.content));
-  view.replaceChildren(article, actions);
+
+  view.replaceChildren(article, ...(await createNeighborNav(poem)), actions);
+}
+
+// Links para o poema escrito logo antes e logo depois, em ordem cronológica
+async function createNeighborNav(poem) {
+  const all = (await getAll()).sort(compareChronologically);
+  const index = all.findIndex((item) => item.id === poem.id);
+  const before = all[index - 1]; // undefined se este for o primeiro poema
+  const after = all[index + 1]; // undefined se este for o último
+
+  if (!before && !after) return [];
+
+  const nav = el('nav', 'poem-nav');
+  nav.setAttribute('aria-label', 'Outros poemas');
+  if (before) nav.append(createNeighborLink(before, 'Escrito antes', 'poem-nav-prev'));
+  if (after) nav.append(createNeighborLink(after, 'Escrito depois', 'poem-nav-next'));
+  return [nav];
+}
+
+function createNeighborLink(poem, label, className) {
+  const link = el('a', className);
+  link.href = `#poema/${poem.id}`;
+  link.append(el('span', 'poem-nav-label', label), el('span', 'poem-nav-title', poem.title));
+  return link;
 }
