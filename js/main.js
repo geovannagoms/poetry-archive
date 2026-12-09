@@ -6,6 +6,7 @@ import { renderLibrary } from './modules/library.js';
 import { renderPoem } from './modules/reader.js';
 import { renderEditor } from './modules/editor.js';
 import { renderEras, renderEraEditor } from './modules/eras.js';
+import { renderCategories, renderCollections } from './modules/classification.js';
 
 const views = document.querySelectorAll('.view');
 const links = document.querySelectorAll('.nav-link');
@@ -19,6 +20,8 @@ const renderers = {
   editor: renderEditor,
   eras: renderEras,
   era: renderEraEditor,
+  categorias: renderCategories,
+  colecoes: renderCollections,
 };
 
 // Em "poema" e "editor", o item do menu destacado é "Biblioteca"

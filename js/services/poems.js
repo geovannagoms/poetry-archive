@@ -69,3 +69,15 @@ export function compareChronologically(a, b) {
 export async function clearEra(eraId) {
   writeAll(readAll().map((poem) => (poem.era_id === eraId ? { ...poem, era_id: null } : poem)));
 }
+
+// Tira um id (de categoria, palavra-chave ou coleção) de todos os poemas que o usavam.
+// "field" é o campo do poema: 'category_ids' e 'tag_ids' guardam listas; 'collection_id' guarda um só.
+// No Supabase, as listas viram as tabelas poem_categories e poem_tags (relação muitos-para-muitos).
+export async function removeReference(field, id) {
+  writeAll(
+    readAll().map((poem) => {
+      if (Array.isArray(poem[field])) return { ...poem, [field]: poem[field].filter((item) => item !== id) };
+      return poem[field] === id ? { ...poem, [field]: null } : poem;
+    })
+  );
+}

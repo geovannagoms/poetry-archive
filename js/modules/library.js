@@ -16,6 +16,13 @@ const SORT_OPTIONS = {
 
 let currentSort = 'data-desc'; // lembra a escolha enquanto a página estiver aberta
 let erasById = new Map(); // eras indexadas pelo id, atualizado a cada renderização
+let currentFilter = 'todos';
+
+// Filtros da lista. "Sem classificação" = sem era, sem categoria e sem palavra-chave.
+const FILTERS = {
+  todos: { label: 'Todos os poemas', test: () => true },
+  'sem-classificacao': { label: 'Sem classificação', test: isUnclassified },
+};
 
 export async function renderLibrary(view) {
   const poems = await getAll();
@@ -34,9 +41,13 @@ export async function renderLibrary(view) {
 
   const list = el('ul', 'poem-list');
   const fillList = () => {
-    // [...poems] faz uma cópia, para não bagunçar a lista original ao ordenar
-    const sorted = [...poems].sort(SORT_OPTIONS[currentSort].compare);
-    list.replaceChildren(...sorted.map((poem) => createPoemItem(poem, view, erasById.get(poem.era_id))));
+    // .filter devolve uma lista nova, então ordenar aqui não mexe na original
+    const visible = poems.filter(FILTERS[currentFilter].test).sort(SORT_OPTIONS[currentSort].compare);
+    if (visible.length === 0) {
+      list.replaceChildren(el('li', 'poem-item', 'Nenhum poema nesta seleção.'));
+      return;
+    }
+    list.replaceChildren(...visible.map((poem) => createPoemItem(poem, view, erasById.get(poem.era_id))));
   };
   fillList();
 
@@ -61,7 +72,24 @@ function createToolbar(total, onChange) {
   });
 
   label.append(select);
-  toolbar.append(count, label);
+
+  const filterLabel = el('label', 'sort', 'Mostrar');
+  const filterSelect = el('select');
+  for (const [value, option] of Object.entries(FILTERS)) {
+    const item = el('option', null, option.label);
+    item.value = value;
+    filterSelect.append(item);
+  }
+  filterSelect.value = currentFilter;
+  filterSelect.addEventListener('change', () => {
+    currentFilter = filterSelect.value;
+    onChange();
+  });
+  filterLabel.append(filterSelect);
+
+  const controls = el('div', 'toolbar-controls');
+  controls.append(filterLabel, label);
+  toolbar.append(count, controls);
   return toolbar;
 }
 
@@ -105,4 +133,8 @@ function compareByEra(a, b) {
   if (!eraA && eraB) return 1;
   const byName = eraA && eraB ? eraA.name.localeCompare(eraB.name, 'pt-BR') : 0;
   return byName || compareChronologically(a, b);
+}
+
+function isUnclassified(poem) {
+  return !poem.era_id && !poem.category_ids?.length && !poem.tag_ids?.length;
 }

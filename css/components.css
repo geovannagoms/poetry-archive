@@ -392,3 +392,107 @@ a.button {
   height: 2.6rem;
   padding: 0.2rem;
 }
+
+/* ---------- Categorias, palavras-chave, coleções (Fase 3) ---------- */
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.label-section {
+  margin-top: var(--space-4);
+}
+
+.label-section h3 {
+  font-size: 1.9rem;
+}
+
+.label-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.label-form input {
+  flex: 1 1 12rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-taupe);
+  border-radius: var(--radius);
+  background: var(--color-cream);
+  color: var(--color-brown);
+  font: inherit;
+}
+
+.label-list {
+  list-style: none;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--color-taupe);
+}
+
+.label-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-taupe);
+}
+
+.label-name {
+  font-weight: 500;
+}
+
+.label-detail,
+.empty-note,
+.choices-empty {
+  color: var(--color-brown-soft);
+  font-size: 0.9rem;
+}
+
+.empty-note {
+  margin-top: var(--space-2);
+}
+
+.choices {
+  border: 0;
+  padding: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.4rem;
+  font-weight: 500;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 var(--space-2) 0.4rem 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: var(--space-2);
+}
+
+.chip {
+  padding: 0.15rem 0.7rem;
+  background: var(--color-beige);
+  border: 1px solid var(--color-taupe);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.chip-tag {
+  background: transparent;
+}
+
+.chip-collection {
+  background: transparent;
+  border-color: var(--color-burgundy);
+  color: var(--color-burgundy);
+}

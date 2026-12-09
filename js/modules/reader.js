@@ -1,6 +1,7 @@
 // reader.js — a página de leitura de um poema.
 import { getAll, getById, compareChronologically, STATUS_LABELS } from '../services/poems.js';
 import { getById as getEraById } from '../services/eras.js';
+import { categories, tags, collections } from '../services/classification.js';
 import { el, createEraTag } from '../utils/dom.js';
 import { formatDate } from '../utils/date.js';
 import { formatWordCount } from '../utils/text.js';
@@ -33,7 +34,10 @@ export async function renderPoem(view, id) {
   const article = el('article');
   // O texto fica em um elemento com white-space: pre-wrap (ver components.css),
   // que preserva as quebras de linha e os espaços do poema.
-  article.append(el('h2', 'poem-heading', poem.title), meta, el('div', 'poem-text', poem.content));
+  const chips = await createChips(poem);
+  article.append(el('h2', 'poem-heading', poem.title), meta);
+  if (chips.children.length > 0) article.append(chips);
+  article.append(el('div', 'poem-text', poem.content));
 
   view.replaceChildren(article, ...(await createNeighborNav(poem)), actions);
 }
@@ -59,4 +63,23 @@ function createNeighborLink(poem, label, className) {
   link.href = `#poema/${poem.id}`;
   link.append(el('span', 'poem-nav-label', label), el('span', 'poem-nav-title', poem.title));
   return link;
+}
+
+// Etiquetas de coleção, categorias e palavras-chave do poema
+async function createChips(poem) {
+  const box = el('div', 'chips');
+  const [allCategories, allTags, collection] = await Promise.all([
+    categories.getAll(),
+    tags.getAll(),
+    poem.collection_id ? collections.getById(poem.collection_id) : null,
+  ]);
+
+  if (collection) box.append(el('span', 'chip chip-collection', `Coleção: ${collection.name}`));
+  for (const category of allCategories) {
+    if ((poem.category_ids || []).includes(category.id)) box.append(el('span', 'chip', category.name));
+  }
+  for (const tag of allTags) {
+    if ((poem.tag_ids || []).includes(tag.id)) box.append(el('span', 'chip chip-tag', tag.name));
+  }
+  return box;
 }
