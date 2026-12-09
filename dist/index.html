@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F3EFE7" />
+
+    <title>Poetry Archive</title>
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Estilos -->
+
+    <style>.auth-screen{background:#f3efe7;justify-content:center;align-items:center;min-height:100vh;padding:32px 20px;display:flex}.auth-container{width:100%;max-width:430px}.auth-brand{text-align:center;margin-bottom:36px}.auth-brand h1{color:#713b46;font-family:Cormorant Garamond,serif;font-size:48px;font-weight:600;line-height:1}.auth-brand p{color:#81766d;letter-spacing:1.5px;text-transform:uppercase;margin-top:10px;font-size:13px}.auth-card{background:#faf8f3;border:1px solid #e6dfd2;border-radius:8px;padding:36px;box-shadow:0 12px 35px #2923210f}.auth-card h2{color:#292321;margin-bottom:8px;font-family:Cormorant Garamond,serif;font-size:34px;font-weight:600}.auth-description{color:#81766d;margin-bottom:26px;font-size:13px;line-height:1.6}.auth-tabs{border-bottom:1px solid #e6dfd2;gap:20px;margin-bottom:26px;display:flex}.auth-tab{color:#9b9085;font:inherit;cursor:pointer;background:0 0;border:none;border-bottom:2px solid #0000;padding:0 0 12px;font-size:13px}.auth-tab.active{color:#713b46;border-bottom-color:#713b46;font-weight:600}.auth-form{flex-direction:column;gap:17px;display:flex}.auth-field{flex-direction:column;gap:7px;display:flex}.auth-field label{color:#51463f;font-size:12px;font-weight:600}.auth-field input{color:#292321;width:100%;font:inherit;background:#fffdf9;border:1px solid #d9d0c3;border-radius:4px;outline:none;padding:12px 13px;font-size:13px}.auth-field input:focus{border-color:#713b46;box-shadow:0 0 0 2px #713b461a}.auth-submit{color:#faf8f3;width:100%;font:inherit;cursor:pointer;background:#713b46;border:none;border-radius:4px;margin-top:8px;padding:13px;font-size:13px;font-weight:600;transition:background .2s}.auth-submit:hover{background:#592d37}.auth-submit:disabled{opacity:.6;cursor:wait}.auth-message{border-radius:4px;padding:12px;font-size:12px;line-height:1.5;display:none}.auth-message.visible{display:block}.auth-message.error{color:#8b332c;background:#f8e8e5}.auth-message.success{color:#45613f;background:#e8efe5}.auth-footer{text-align:center;color:#9b9085;margin-top:24px;font-size:11px;line-height:1.6}.auth-confirmation{text-align:center}.auth-confirmation h2{margin-bottom:12px}.auth-confirmation p{color:#81766d;font-size:13px;line-height:1.7}.auth-confirmation .auth-submit{margin-top:25px}[hidden]{display:none!important}@media (width<=480px){.auth-card{padding:26px 21px}.auth-brand h1{font-size:42px}}</style>
+
+    <script type="module" crossorigin src="/assets/index-X3Ff2U61.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BEWY0AvZ.css">
+  </head>
+
+  <body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+    <!-- AUTENTICAÇÃO -->
+    <section class="auth-screen" id="auth-screen">
+      <div class="auth-container">
+        <header class="auth-brand">
+          <h1>Poetry Archive</h1>
+          <p>Um arquivo daquilo que permanece</p>
+        </header>
+
+        <div class="auth-card">
+          <!-- LOGIN -->
+          <div id="login-panel">
+            <div class="auth-tabs">
+              <button
+                class="auth-tab active"
+                id="show-login"
+                type="button"
+                aria-selected="true"
+              >
+                Entrar
+              </button>
+
+              <button
+                class="auth-tab"
+                id="show-register"
+                type="button"
+                aria-selected="false"
+              >
+                Criar conta
+              </button>
+            </div>
+
+            <h2>Bem-vinda de volta.</h2>
+            <p class="auth-description">
+              Entre para acessar seu arquivo pessoal.
+            </p>
+
+            <form class="auth-form" id="login-form">
+              <div class="auth-field">
+                <label for="login-email">E-mail</label>
+                <input
+                  type="email"
+                  id="login-email"
+                  name="email"
+                  placeholder="seu@email.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+
+              <div class="auth-field">
+                <label for="login-password">Senha</label>
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  placeholder="Sua senha"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
+
+              <div
+                class="auth-message"
+                id="login-message"
+                role="status"
+                aria-live="polite"
+              ></div>
+
+              <button class="auth-submit" type="submit">
+                Entrar no arquivo
+              </button>
+            </form>
+          </div>
+
+          <!-- CADASTRO -->
+          <div id="register-panel" hidden>
+            <div class="auth-tabs">
+              <button class="auth-tab" id="register-show-login" type="button">
+                Entrar
+              </button>
+
+              <button
+                class="auth-tab active"
+                type="button"
+                aria-selected="true"
+              >
+                Criar conta
+              </button>
+            </div>
+
+            <h2>Seu espaço começa aqui.</h2>
+            <p class="auth-description">
+              Crie uma conta para guardar e organizar sua escrita.
+            </p>
+
+            <form class="auth-form" id="register-form">
+              <div class="auth-field">
+                <label for="register-email">E-mail</label>
+                <input
+                  type="email"
+                  id="register-email"
+                  name="email"
+                  placeholder="seu@email.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+
+              <div class="auth-field">
+                <label for="register-password">Senha</label>
+                <input
+                  type="password"
+                  id="register-password"
+                  name="password"
+                  placeholder="Mínimo de 8 caracteres"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                />
+              </div>
+
+              <div class="auth-field">
+                <label for="register-confirm-password"> Confirmar senha </label>
+                <input
+                  type="password"
+                  id="register-confirm-password"
+                  name="confirmPassword"
+                  placeholder="Digite a senha novamente"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                />
+              </div>
+
+              <div
+                class="auth-message"
+                id="register-message"
+                role="status"
+                aria-live="polite"
+              ></div>
+
+              <button class="auth-submit" type="submit">
+                Criar minha conta
+              </button>
+            </form>
+          </div>
+
+          <!-- CONFIRMAÇÃO DE E-MAIL -->
+          <div id="verification-panel" hidden>
+            <div class="auth-confirmation">
+              <h2>Verifique seu e-mail.</h2>
+
+              <p>
+                Enviamos uma mensagem para o endereço informado. Acesse sua
+                caixa de entrada e confirme seu cadastro para liberar o acesso
+                ao Poetry Archive.
+              </p>
+
+              <div
+                class="auth-message"
+                id="verification-message"
+                role="status"
+                aria-live="polite"
+              ></div>
+
+              <button class="auth-submit" id="back-to-login" type="button">
+                Voltar para o login
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="auth-footer">
+          Poetry Archive · Seu acervo, sua história.
+        </footer>
+      </div>
+    </section>
+
+    <!-- APLICAÇÃO -->
+    <div class="app" id="app" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#dashboard">Poetry Archive</a>
+
+        <nav aria-label="Principal">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#dashboard">Dashboard</a></li>
+            <li><a class="nav-link" href="#biblioteca">Biblioteca</a></li>
+            <li><a class="nav-link" href="#eras">Eras</a></li>
+            <li><a class="nav-link" href="#categorias">Categorias</a></li>
+            <li><a class="nav-link" href="#colecoes">Coleções</a></li>
+            <li><a class="nav-link" href="#estatisticas">Estatísticas</a></li>
+            <li>
+              <a class="nav-link" href="#linha-do-tempo">Linha do tempo</a>
+            </li>
+            <li><a class="nav-link" href="#configuracoes">Configurações</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <button
+            class="button menu-button"
+            id="menu-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            Menu
+          </button>
+
+          <h1 class="topbar-title" id="page-title">Dashboard</h1>
+
+          <form class="search" role="search">
+            <label class="visually-hidden" for="busca"> Buscar poemas </label>
+            <input id="busca" type="search" placeholder="Buscar poemas" />
+          </form>
+
+          <a class="button button-primary" href="#editor"> Novo poema </a>
+
+          <button class="button" id="logout-button" type="button">Sair</button>
+        </header>
+
+        <main class="content" id="conteudo">
+          <section class="view" id="view-dashboard" data-title="Dashboard">
+            <h2>Seu acervo</h2>
+
+            <p class="lead">
+              Uma visão geral da sua produção. Os números aparecem quando houver
+              poemas cadastrados.
+            </p>
+
+            <div class="summary">
+              <div>
+                <p class="summary-value">—</p>
+                <p class="summary-label">Poemas</p>
+              </div>
+
+              <div>
+                <p class="summary-value">—</p>
+                <p class="summary-label">Eras</p>
+              </div>
+
+              <div>
+                <p class="summary-value">—</p>
+                <p class="summary-label">Categorias</p>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="view"
+            id="view-biblioteca"
+            data-title="Biblioteca"
+            hidden
+          ></section>
+
+          <section
+            class="view"
+            id="view-poema"
+            data-title="Poema"
+            hidden
+          ></section>
+
+          <section
+            class="view"
+            id="view-editor"
+            data-title="Editor"
+            hidden
+          ></section>
+
+          <section
+            class="view"
+            id="view-eras"
+            data-title="Eras"
+            hidden
+          ></section>
+
+          <section class="view" id="view-era" data-title="Era" hidden></section>
+
+          <section
+            class="view"
+            id="view-categorias"
+            data-title="Categorias"
+            hidden
+          ></section>
+
+          <section
+            class="view"
+            id="view-colecoes"
+            data-title="Coleções"
+            hidden
+          ></section>
+
+          <section
+            class="view"
+            id="view-estatisticas"
+            data-title="Estatísticas"
+            hidden
+          >
+            <h2>Estatísticas</h2>
+            <p class="lead">
+              Números e gráficos calculados a partir dos seus poemas reais.
+            </p>
+
+            <div class="empty">
+              <p class="empty-title">Ainda não há dados para analisar.</p>
+              <p>As estatísticas chegam na Fase 6.</p>
+            </div>
+          </section>
+
+          <section
+            class="view"
+            id="view-linha-do-tempo"
+            data-title="Linha do tempo"
+            hidden
+          >
+            <h2>Linha do tempo</h2>
+            <p class="lead">A trajetória da sua escrita, poema a poema.</p>
+
+            <div class="empty">
+              <p class="empty-title">A linha do tempo está vazia.</p>
+              <p>Ela chega na Fase 7.</p>
+            </div>
+          </section>
+
+          <section
+            class="view"
+            id="view-configuracoes"
+            data-title="Configurações"
+            hidden
+          >
+            <h2>Configurações</h2>
+            <p class="lead">Preferências do acervo.</p>
+
+            <div class="empty">
+              <p class="empty-title">Nada para ajustar por enquanto.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- CONTROLE DAS TELAS DE AUTENTICAÇÃO -->
+    <script>
+      const loginPanel = document.getElementById("login-panel");
+      const registerPanel = document.getElementById("register-panel");
+      const verificationPanel = document.getElementById("verification-panel");
+
+      function showAuthPanel(panel) {
+        loginPanel.hidden = panel !== "login";
+        registerPanel.hidden = panel !== "register";
+        verificationPanel.hidden = panel !== "verification";
+      }
+
+      window.showAuthPanel = showAuthPanel;
+
+      document.getElementById("show-login").addEventListener("click", () => {
+        showAuthPanel("login");
+      });
+
+      document.getElementById("show-register").addEventListener("click", () => {
+        showAuthPanel("register");
+      });
+
+      document
+        .getElementById("register-show-login")
+        .addEventListener("click", () => {
+          showAuthPanel("login");
+        });
+
+      document.getElementById("back-to-login").addEventListener("click", () => {
+        showAuthPanel("login");
+      });
+    </script>
+  </body>
+</html>

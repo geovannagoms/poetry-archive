@@ -1,50 +1,162 @@
-// classification.js — categorias, palavras-chave e coleções.
-// As três têm o mesmo formato (id, name, ...), então usam a mesma "fábrica" de serviço.
-// No Supabase serão as tabelas categories, tags e collections do README.
+import { graphqlRequest } from "./graphql.js";
 
-function createStore(storageKey) {
-  function readAll() {
-    try {
-      return JSON.parse(localStorage.getItem(storageKey)) || [];
-    } catch {
-      return [];
-    }
+// Configuração das três tabelas
+const CONFIG = {
+  categories: {
+    table: "categories",
+    fields: `
+      id
+      name
+      description
+      created_at
+      updated_at
+    `,
+    hasDescription: true,
+  },
+
+  tags: {
+    table: "tags",
+    fields: `
+      id
+      name
+      created_at
+      updated_at
+    `,
+    hasDescription: false,
+  },
+
+  collections: {
+    table: "collections",
+    fields: `
+      id
+      name
+      description
+      created_at
+      updated_at
+    `,
+    hasDescription: true,
+  },
+};
+
+function createStore(type) {
+  const config = CONFIG[type];
+  const table = config.table;
+  const fields = config.fields;
+
+  async function getAll() {
+    const data = await graphqlRequest(`
+      query GetItems {
+        ${table}(order_by: { name: asc }) {
+          ${fields}
+        }
+      }
+    `);
+
+    return data[table];
   }
 
-  function writeAll(items) {
-    localStorage.setItem(storageKey, JSON.stringify(items));
+  async function getById(id) {
+    const data = await graphqlRequest(
+      `
+      query GetItem($id: uuid!) {
+        ${table}_by_pk(id: $id) {
+          ${fields}
+        }
+      }
+    `,
+      { id },
+    );
+
+    return data[`${table}_by_pk`];
+  }
+
+  async function save(item) {
+    const values = {
+      name: item.name,
+    };
+
+    if (config.hasDescription) {
+      values.description = item.description ?? "";
+    }
+
+    if (item.id) {
+      const data = await graphqlRequest(
+        `
+        mutation UpdateItem($id: uuid!, $set: ${table}_set_input!) {
+          update_${table}_by_pk(
+            pk_columns: { id: $id },
+            _set: $set
+          ) {
+            ${fields}
+          }
+        }
+      `,
+        {
+          id: item.id,
+          set: values,
+        },
+      );
+
+      const updated = data[`update_${table}_by_pk`];
+
+      if (!updated) {
+        throw new Error("Não foi possível atualizar o registro.");
+      }
+
+      return updated;
+    }
+
+    const data = await graphqlRequest(
+      `
+      mutation CreateItem($object: ${table}_insert_input!) {
+        insert_${table}_one(object: $object) {
+          ${fields}
+        }
+      }
+    `,
+      {
+        object: values,
+      },
+    );
+
+    const created = data[`insert_${table}_one`];
+
+    if (!created) {
+      throw new Error("Não foi possível criar o registro.");
+    }
+
+    return created;
+  }
+
+  async function remove(id) {
+    const data = await graphqlRequest(
+      `
+      mutation DeleteItem($id: uuid!) {
+        delete_${table}_by_pk(id: $id) {
+          id
+        }
+      }
+    `,
+      { id },
+    );
+
+    const deleted = data[`delete_${table}_by_pk`];
+
+    if (!deleted) {
+      throw new Error("Não foi possível excluir o registro.");
+    }
+
+    return deleted;
   }
 
   return {
-    async getAll() {
-      return readAll().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-    },
-
-    async getById(id) {
-      return readAll().find((item) => item.id === id);
-    },
-
-    async save(data) {
-      const items = readAll();
-      const now = new Date().toISOString();
-      if (data.id) {
-        const index = items.findIndex((item) => item.id === data.id);
-        items[index] = { ...items[index], ...data, updated_at: now };
-        writeAll(items);
-        return items[index];
-      }
-      const item = { ...data, id: crypto.randomUUID(), created_at: now, updated_at: now };
-      items.push(item);
-      writeAll(items);
-      return item;
-    },
-
-    async remove(id) {
-      writeAll(readAll().filter((item) => item.id !== id));
-    },
+    getAll,
+    getById,
+    save,
+    remove,
   };
 }
 
-export const categories = createStore('poetry-archive:categories');
-export const tags = createStore('poetry-archive:tags');
-export const collections = createStore('poetry-archive:collections');
+export const categories = createStore("categories");
+export const tags = createStore("tags");
+export const collections = createStore("collections");

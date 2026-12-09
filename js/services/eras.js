@@ -1,53 +1,120 @@
-// eras.js — dados das eras (fases da escrita). Mesma ideia do services/poems.js:
-// por enquanto no localStorage; na Fase 4 o miolo vira Supabase.
-// Campos seguem a tabela "eras" do README: id, name, description, start_date, end_date, color.
+// eras.js — gerenciamento das eras pelo PostgreSQL via Nhost.
 
-const STORAGE_KEY = 'poetry-archive:eras';
+import { graphqlRequest } from "./graphql.js";
 
-function readAll() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(eras) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(eras));
-}
-
-// Ordem cronológica pela data de início; eras sem início vêm depois, em ordem alfabética
-function compareEras(a, b) {
-  if (a.start_date && !b.start_date) return -1;
-  if (!a.start_date && b.start_date) return 1;
-  return (a.start_date || '').localeCompare(b.start_date || '') || a.name.localeCompare(b.name, 'pt-BR');
-}
+// Campos compartilhados pelas consultas
+const ERA_FIELDS = `
+  id
+  name
+  description
+  start_date
+  end_date
+  color
+  created_at
+  updated_at
+`;
 
 export async function getAll() {
-  return readAll().sort(compareEras);
+  const data = await graphqlRequest(`
+    query GetEras {
+      eras(order_by: [
+        { start_date: asc_nulls_last },
+        { name: asc }
+      ]) {
+        ${ERA_FIELDS}
+      }
+    }
+  `);
+
+  return data.eras;
 }
 
 export async function getById(id) {
-  return readAll().find((era) => era.id === id);
+  const data = await graphqlRequest(
+    `
+    query GetEra($id: uuid!) {
+      eras_by_pk(id: $id) {
+        ${ERA_FIELDS}
+      }
+    }
+  `,
+    { id },
+  );
+
+  return data.eras_by_pk;
 }
 
 export async function save(data) {
-  const eras = readAll();
-  const now = new Date().toISOString();
+  const values = {
+    name: data.name,
+    description: data.description ?? "",
+    start_date: data.start_date || null,
+    end_date: data.end_date || null,
+    color: data.color,
+  };
 
+  // Atualiza uma era existente
   if (data.id) {
-    const index = eras.findIndex((era) => era.id === data.id);
-    eras[index] = { ...eras[index], ...data, updated_at: now };
-    writeAll(eras);
-    return eras[index];
+    const result = await graphqlRequest(
+      `
+      mutation UpdateEra($id: uuid!, $set: eras_set_input!) {
+        update_eras_by_pk(
+          pk_columns: { id: $id },
+          _set: $set
+        ) {
+          ${ERA_FIELDS}
+        }
+      }
+    `,
+      {
+        id: data.id,
+        set: values,
+      },
+    );
+
+    if (!result.update_eras_by_pk) {
+      throw new Error("Não foi possível atualizar a era.");
+    }
+
+    return result.update_eras_by_pk;
   }
 
-  const era = { ...data, id: crypto.randomUUID(), created_at: now, updated_at: now };
-  eras.push(era);
-  writeAll(eras);
-  return era;
+  // Cria uma nova era
+  const result = await graphqlRequest(
+    `
+    mutation CreateEra($object: eras_insert_input!) {
+      insert_eras_one(object: $object) {
+        ${ERA_FIELDS}
+      }
+    }
+  `,
+    {
+      object: values,
+    },
+  );
+
+  if (!result.insert_eras_one) {
+    throw new Error("Não foi possível criar a era.");
+  }
+
+  return result.insert_eras_one;
 }
 
 export async function remove(id) {
-  writeAll(readAll().filter((era) => era.id !== id));
+  const result = await graphqlRequest(
+    `
+    mutation DeleteEra($id: uuid!) {
+      delete_eras_by_pk(id: $id) {
+        id
+      }
+    }
+  `,
+    { id },
+  );
+
+  if (!result.delete_eras_by_pk) {
+    throw new Error("Não foi possível excluir a era.");
+  }
+
+  return result.delete_eras_by_pk;
 }
