@@ -261,7 +261,10 @@ async function createPoem(values, categoryIds, tagIds) {
     try {
       await remove(poem.id);
     } catch (cleanupError) {
-      console.error("Não foi possível desfazer a criação do poema:", cleanupError);
+      console.error(
+        "Não foi possível desfazer a criação do poema:",
+        cleanupError,
+      );
     }
 
     throw error;
@@ -390,7 +393,7 @@ export async function removeReference(field, id) {
       mutation RemoveCollectionReference($id: uuid!) {
         update_poems(
           where: { collection_id: { _eq: $id } },
-          _set: { collection_id: null }
+          _sxet: { collection_id: null }
         ) {
           affected_rows
         }
