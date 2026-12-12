@@ -6,6 +6,7 @@ import {
   renderCategories,
   renderCollections,
 } from "./modules/classification.js";
+import { renderStatistics } from "./modules/statistics.js";
 
 import {
   signUp,
@@ -40,6 +41,7 @@ const renderers = {
   era: renderEraEditor,
   categorias: renderCategories,
   colecoes: renderCollections,
+  estatisticas: renderStatistics,
 };
 
 const menuParent = {
