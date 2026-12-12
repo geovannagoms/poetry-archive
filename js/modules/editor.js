@@ -1,24 +1,47 @@
 // editor.js — formulário para escrever e editar poemas.
-import { getById, save } from '../services/poems.js';
-import { getAll as getAllEras } from '../services/eras.js';
-import { categories, tags, collections } from '../services/classification.js';
-import { el } from '../utils/dom.js';
-import { todayISO } from '../utils/date.js';
-import { formatWordCount } from '../utils/text.js';
+import { getById, save } from "../services/poems.js";
+import { getAll as getAllEras } from "../services/eras.js";
+import { categories, tags, collections } from "../services/classification.js";
+import { el } from "../utils/dom.js";
+import { todayISO } from "../utils/date.js";
+import { formatWordCount } from "../utils/text.js";
 
 export async function renderEditor(view, id) {
-  const poem = id ? await getById(id) : null;
+  let poem = null;
+  let eras;
+  let collectionList;
+  let categoryList;
+  let tagList;
+
+  // Busca tudo de uma vez (Promise.all faz os pedidos em paralelo, o que é mais rápido).
+  // Se qualquer um falhar, o catch mostra uma mensagem em vez de deixar a tela quebrada.
+  try {
+    [poem, eras, collectionList, categoryList, tagList] = await Promise.all([
+      id ? getById(id) : null,
+      getAllEras(),
+      collections.getAll(),
+      categories.getAll(),
+      tags.getAll(),
+    ]);
+  } catch {
+    // Os detalhes técnicos já foram registrados no console pelo graphql.js
+    showLoadError(
+      view,
+      "Não foi possível carregar o editor. Verifique a conexão e tente de novo.",
+    );
+    return;
+  }
 
   if (id && !poem) {
-    const back = el('a', 'button', 'Voltar à biblioteca');
-    back.href = '#biblioteca';
-    view.replaceChildren(el('h2', null, 'Poema não encontrado'), back);
+    const back = el("a", "button", "Voltar à biblioteca");
+    back.href = "#biblioteca";
+    view.replaceChildren(el("h2", null, "Poema não encontrado"), back);
     return;
   }
 
   // Este HTML é fixo (sem texto seu dentro). Seus textos entram depois, via .value.
   view.innerHTML = `
-    <h2>${poem ? 'Editar poema' : 'Novo poema'}</h2>
+    <h2>${poem ? "Editar poema" : "Novo poema"}</h2>
     <form class="editor">
       <label class="field">Título
         <input name="title" required maxlength="150">
@@ -55,42 +78,54 @@ export async function renderEditor(view, id) {
       </div>
     </form>`;
 
-  const form = view.querySelector('form');
-  form.title.value = poem ? poem.title : '';
+  const form = view.querySelector("form");
+  form.title.value = poem ? poem.title : "";
   form.original_date.value = poem ? poem.original_date : todayISO();
-  form.status.value = poem ? poem.status : 'rascunho';
-  form.content.value = poem ? poem.content : '';
+  form.status.value = poem ? poem.status : "rascunho";
+  form.content.value = poem ? poem.content : "";
 
   // Preenche a lista de eras (os nomes entram como texto, nunca como HTML)
-  for (const era of await getAllEras()) {
-    const option = el('option', null, era.name);
+  for (const era of eras) {
+    const option = el("option", null, era.name);
     option.value = era.id;
     form.era_id.append(option);
   }
-  form.era_id.value = poem?.era_id || '';
+  form.era_id.value = poem?.era_id || "";
 
-  for (const collection of await collections.getAll()) {
-    const option = el('option', null, collection.name);
+  for (const collection of collectionList) {
+    const option = el("option", null, collection.name);
     option.value = collection.id;
     form.collection_id.append(option);
   }
-  form.collection_id.value = poem?.collection_id || '';
+  form.collection_id.value = poem?.collection_id || "";
 
-  const categoryBoxes = view.querySelector('#category-choices');
-  const tagBoxes = view.querySelector('#tag-choices');
-  fillChoices(categoryBoxes, await categories.getAll(), poem?.category_ids, 'Nenhuma categoria criada ainda. Crie na página Categorias.');
-  fillChoices(tagBoxes, await tags.getAll(), poem?.tag_ids, 'Nenhuma palavra-chave criada ainda. Crie na página Categorias.');
+  const categoryBoxes = view.querySelector("#category-choices");
+  const tagBoxes = view.querySelector("#tag-choices");
+  fillChoices(
+    categoryBoxes,
+    categoryList,
+    poem?.category_ids,
+    "Nenhuma categoria criada ainda. Crie na página Categorias.",
+  );
+  fillChoices(
+    tagBoxes,
+    tagList,
+    poem?.tag_ids,
+    "Nenhuma palavra-chave criada ainda. Crie na página Categorias.",
+  );
 
-  const wordCount = view.querySelector('#word-count');
-  const dirtyNote = view.querySelector('#dirty-note');
+  const wordCount = view.querySelector("#word-count");
+  const dirtyNote = view.querySelector("#dirty-note");
+  const saveButton = view.querySelector('button[type="submit"]');
   let dirty = false; // true quando há alterações ainda não salvas
 
-  const updateWordCount = () => (wordCount.textContent = formatWordCount(form.content.value));
+  const updateWordCount = () =>
+    (wordCount.textContent = formatWordCount(form.content.value));
   updateWordCount();
 
-  form.addEventListener('input', () => {
+  form.addEventListener("input", () => {
     dirty = true;
-    dirtyNote.textContent = 'Alterações não salvas';
+    dirtyNote.textContent = "Alterações não salvas";
     updateWordCount();
   });
 
@@ -98,17 +133,24 @@ export async function renderEditor(view, id) {
   window.onbeforeunload = (event) => {
     if (dirty) {
       event.preventDefault();
-      return '';
+      return "";
     }
   };
 
-  view.querySelector('#cancel').addEventListener('click', (event) => {
-    if (dirty && !confirm('Descartar as alterações não salvas?')) event.preventDefault();
+  view.querySelector("#cancel").addEventListener("click", (event) => {
+    if (dirty && !confirm("Descartar as alterações não salvas?"))
+      event.preventDefault();
     else window.onbeforeunload = null;
   });
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault(); // impede o navegador de recarregar a página
+    if (saveButton.disabled) return; // já está salvando: ignora o clique repetido
+
+    // Desativa o botão enquanto o pedido está em andamento (evita poemas duplicados)
+    saveButton.disabled = true;
+    saveButton.textContent = "Salvando…";
+
     const data = {
       title: form.title.value.trim(),
       original_date: form.original_date.value,
@@ -120,23 +162,44 @@ export async function renderEditor(view, id) {
       content: form.content.value,
     };
     if (poem) data.id = poem.id;
-    const saved = await save(data);
-    dirty = false;
-    window.onbeforeunload = null;
-    location.hash = `#poema/${saved.id}`; // abre o poema salvo
+
+    // try/catch: se salvar der erro, o código cai no catch em vez de parar em silêncio
+    try {
+      const saved = await save(data);
+      dirty = false;
+      window.onbeforeunload = null;
+      location.hash = `#poema/${saved.id}`; // abre o poema salvo
+    } catch {
+      // O texto continua no formulário: nada se perde. Os detalhes técnicos estão no console.
+      dirtyNote.textContent =
+        "Não foi possível salvar. Verifique a conexão e tente de novo.";
+      saveButton.disabled = false;
+      saveButton.textContent = "Salvar";
+    }
   });
+}
+
+// Mostra uma mensagem no lugar do editor quando os dados não puderam ser carregados
+function showLoadError(view, message) {
+  const back = el("a", "button", "Voltar à biblioteca");
+  back.href = "#biblioteca";
+  view.replaceChildren(
+    el("h2", null, "Algo deu errado"),
+    el("p", "lead", message),
+    back,
+  );
 }
 
 // Cria a lista de caixinhas (categorias ou palavras-chave) dentro de um <fieldset>
 function fillChoices(fieldset, items, selectedIds = [], emptyMessage) {
   if (items.length === 0) {
-    fieldset.append(el('p', 'choices-empty', emptyMessage));
+    fieldset.append(el("p", "choices-empty", emptyMessage));
     return;
   }
   for (const item of items) {
-    const label = el('label', 'choice');
-    const box = el('input');
-    box.type = 'checkbox';
+    const label = el("label", "choice");
+    const box = el("input");
+    box.type = "checkbox";
     box.value = item.id;
     box.checked = selectedIds.includes(item.id);
     label.append(box, item.name);
@@ -146,5 +209,7 @@ function fillChoices(fieldset, items, selectedIds = [], emptyMessage) {
 
 // Devolve os ids das caixinhas marcadas
 function checkedValues(fieldset) {
-  return [...fieldset.querySelectorAll('input:checked')].map((box) => box.value);
+  return [...fieldset.querySelectorAll("input:checked")].map(
+    (box) => box.value,
+  );
 }
