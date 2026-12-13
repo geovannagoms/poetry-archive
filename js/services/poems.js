@@ -393,7 +393,7 @@ export async function removeReference(field, id) {
       mutation RemoveCollectionReference($id: uuid!) {
         update_poems(
           where: { collection_id: { _eq: $id } },
-          _sxet: { collection_id: null }
+          _set: { collection_id: null }
         ) {
           affected_rows
         }
