@@ -2,9 +2,8 @@
 // Os poemas ficam na tabela "poems".
 // Categorias e palavras-chave ficam nas tabelas associativas.
 //
-// Editar e excluir poemas usam UMA mutation com vários passos. No Hasura, todos os
-// passos de uma mesma mutation rodam numa única transação: ou tudo dá certo,
-// ou nada muda. Assim o poema nunca fica com as relações pela metade.
+// Editar um poema e registrar sua versão anterior acontecem
+// na mesma mutation. Assim, ou tudo dá certo, ou nada muda.
 
 import { graphqlRequest } from "./graphql.js";
 
@@ -46,7 +45,7 @@ async function getRelations(poemIds) {
           category_id
         }
       }
-    `,
+      `,
       { ids: poemIds },
     ),
 
@@ -60,7 +59,7 @@ async function getRelations(poemIds) {
           tag_id
         }
       }
-    `,
+      `,
       { ids: poemIds },
     ),
   ]);
@@ -116,7 +115,7 @@ export async function getById(id) {
         ${POEM_FIELDS}
       }
     }
-  `,
+    `,
     { id },
   );
 
@@ -132,7 +131,6 @@ export async function getById(id) {
 }
 
 // Monta os trechos da mutation que gravam as relações de um poema.
-// Só inclui categorias e palavras-chave quando a lista não está vazia.
 function buildRelationParts(poemId, categoryIds, tagIds) {
   const declarations = [];
   const fields = [];
@@ -147,7 +145,6 @@ function buildRelationParts(poemId, categoryIds, tagIds) {
       }
     `);
 
-    // O Set remove ids repetidos, que quebrariam a chave da tabela associativa.
     variables.categories = [...new Set(categoryIds)].map((categoryId) => ({
       poem_id: poemId,
       category_id: categoryId,
@@ -172,19 +169,39 @@ function buildRelationParts(poemId, categoryIds, tagIds) {
   return { declarations, fields, variables };
 }
 
-// Atualiza o poema e troca as relações antigas pelas novas, tudo em uma transação.
-async function updatePoem(id, values, categoryIds, tagIds) {
+// Cria uma fotografia dos dados do poema antes da edição.
+function createSnapshot(poem) {
+  return {
+    title: poem.title,
+    original_date: poem.original_date,
+    status: poem.status,
+    content: poem.content,
+    era_id: poem.era_id,
+    collection_id: poem.collection_id,
+    category_ids: [...(poem.category_ids || [])],
+    tag_ids: [...(poem.tag_ids || [])],
+  };
+}
+
+// Atualiza o poema, registra a versão anterior e troca as relações.
+// Todas as operações acontecem na mesma transação do Hasura.
+async function updatePoem(id, values, categoryIds, tagIds, previousPoem) {
   const relations = buildRelationParts(id, categoryIds, tagIds);
 
   const declarations = [
     "$id: uuid!",
     "$set: poems_set_input!",
+    "$version: poem_versions_insert_input!",
     ...relations.declarations,
   ].join(", ");
 
   const result = await graphqlRequest(
     `
     mutation UpdatePoem(${declarations}) {
+      insert_poem_versions_one(object: $version) {
+        id
+      }
+
       update_poems_by_pk(
         pk_columns: { id: $id },
         _set: $set
@@ -206,13 +223,21 @@ async function updatePoem(id, values, categoryIds, tagIds) {
 
       ${relations.fields.join("\n")}
     }
-  `,
+    `,
     {
       id,
       set: values,
+      version: {
+        poem_id: id,
+        snapshot: createSnapshot(previousPoem),
+      },
       ...relations.variables,
     },
   );
+
+  if (!result.insert_poem_versions_one) {
+    throw new Error("Não foi possível registrar a versão anterior.");
+  }
 
   if (!result.update_poems_by_pk) {
     throw new Error("Não foi possível atualizar o poema.");
@@ -222,8 +247,7 @@ async function updatePoem(id, values, categoryIds, tagIds) {
 }
 
 // Cria o poema e depois grava as relações.
-// O id do poema só existe depois da criação, então são dois pedidos.
-// Se o segundo falhar, o poema recém-criado é apagado para não sobrar pela metade.
+// Se a gravação das relações falhar, o poema recém-criado é apagado.
 async function createPoem(values, categoryIds, tagIds) {
   const result = await graphqlRequest(
     `
@@ -232,7 +256,7 @@ async function createPoem(values, categoryIds, tagIds) {
         id
       }
     }
-  `,
+    `,
     { object: values },
   );
 
@@ -254,7 +278,7 @@ async function createPoem(values, categoryIds, tagIds) {
       mutation SavePoemRelations(${relations.declarations.join(", ")}) {
         ${relations.fields.join("\n")}
       }
-    `,
+      `,
       relations.variables,
     );
   } catch (error) {
@@ -287,14 +311,27 @@ export async function save(data) {
   const categoryIds = data.category_ids || [];
   const tagIds = data.tag_ids || [];
 
-  const poem = data.id
-    ? await updatePoem(data.id, values, categoryIds, tagIds)
-    : await createPoem(values, categoryIds, tagIds);
+  let poem;
+
+  if (data.id) {
+    const previousPoem = await getById(data.id);
+
+    if (!previousPoem) {
+      throw new Error(
+        "O poema que você está tentando editar não foi encontrado.",
+      );
+    }
+
+    poem = await updatePoem(data.id, values, categoryIds, tagIds, previousPoem);
+  } else {
+    poem = await createPoem(values, categoryIds, tagIds);
+  }
 
   return getById(poem.id);
 }
 
 // Exclui um poema e suas relações, tudo em uma transação.
+// O histórico também será excluído pelo ON DELETE CASCADE do banco.
 export async function remove(id) {
   const result = await graphqlRequest(
     `
@@ -315,7 +352,7 @@ export async function remove(id) {
         id
       }
     }
-  `,
+    `,
     { id },
   );
 
@@ -346,7 +383,7 @@ export async function clearEra(eraId) {
         affected_rows
       }
     }
-  `,
+    `,
     { eraId },
   );
 }
@@ -363,7 +400,7 @@ export async function removeReference(field, id) {
           affected_rows
         }
       }
-    `,
+      `,
       { id },
     );
 
@@ -380,7 +417,7 @@ export async function removeReference(field, id) {
           affected_rows
         }
       }
-    `,
+      `,
       { id },
     );
 
@@ -398,7 +435,7 @@ export async function removeReference(field, id) {
           affected_rows
         }
       }
-    `,
+      `,
       { id },
     );
 
