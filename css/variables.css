@@ -1,17 +1,22 @@
-/* variables.css — as "peças" do visual: cores, fontes e espaçamentos.
-   Mudou um valor aqui, mudou o site inteiro. */
+/* variables.css — identidade visual Dark Edition */
+
 :root {
-  /* Cores (paleta definida no README) */
-  --color-cream: #F3EFE7;     /* fundo principal */
-  --color-beige: #E6DFD2;     /* superfícies secundárias */
-  --color-brown: #292321;     /* texto principal */
-  --color-burgundy: #713B46;  /* destaque (cor de assinatura) */
-  --color-taupe: #A18A78;     /* bordas e detalhes (claro demais para texto) */
-  --color-brown-soft: #5C524D; /* texto secundário, legível sobre o creme */
+  /* Fundos */
+  --color-cream: #0c0c0d;
+  --color-beige: #19191b;
+  --color-surface: #222224;
+
+  /* Textos */
+  --color-brown: #f2f0ec;
+  --color-brown-soft: #aaa6a2;
+
+  /* Destaques */
+  --color-burgundy: #a7838d;
+  --color-taupe: #414043;
 
   /* Fontes */
-  --font-serif: "Cormorant Garamond", Georgia, serif;  /* títulos e poemas */
-  --font-sans: "Inter", system-ui, sans-serif;         /* interface */
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
 
   /* Espaçamentos */
   --space-1: 0.5rem;
@@ -20,6 +25,93 @@
   --space-4: 2.5rem;
 
   /* Detalhes */
-  --radius: 3px;
+  --radius: 4px;
   --sidebar-width: 16rem;
+
+  /* Sombras */
+  --shadow-soft: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+/*
+  Compatibilidade temporária com os estilos de autenticação
+  que ainda estão escritos diretamente no index.html.
+*/
+
+.auth-screen {
+  background: var(--color-cream) !important;
+}
+
+.auth-brand h1 {
+  color: var(--color-brown) !important;
+}
+
+.auth-brand p,
+.auth-description,
+.auth-confirmation p {
+  color: var(--color-brown-soft) !important;
+}
+
+.auth-card {
+  background: var(--color-beige) !important;
+  border-color: var(--color-taupe) !important;
+  box-shadow: var(--shadow-soft) !important;
+}
+
+.auth-card h2 {
+  color: var(--color-brown) !important;
+}
+
+.auth-tabs {
+  border-color: var(--color-taupe) !important;
+}
+
+.auth-tab {
+  color: var(--color-brown-soft) !important;
+}
+
+.auth-tab.active {
+  color: var(--color-burgundy) !important;
+  border-bottom-color: var(--color-burgundy) !important;
+}
+
+.auth-field label {
+  color: var(--color-brown) !important;
+}
+
+.auth-field input {
+  background: var(--color-surface) !important;
+  border-color: var(--color-taupe) !important;
+  color: var(--color-brown) !important;
+}
+
+.auth-field input::placeholder {
+  color: var(--color-brown-soft) !important;
+}
+
+.auth-field input:focus {
+  border-color: var(--color-burgundy) !important;
+  box-shadow: 0 0 0 2px rgba(167, 131, 141, 0.2) !important;
+}
+
+.auth-submit {
+  background: var(--color-burgundy) !important;
+  color: #0c0c0d !important;
+}
+
+.auth-submit:hover {
+  background: #bd9aa4 !important;
+}
+
+.auth-message.error {
+  background: #351d20 !important;
+  color: #f2c5c5 !important;
+}
+
+.auth-message.success {
+  background: #1c3025 !important;
+  color: #b9e2c5 !important;
+}
+
+.auth-footer {
+  color: var(--color-brown-soft) !important;
 }
