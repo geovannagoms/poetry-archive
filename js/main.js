@@ -1,3 +1,4 @@
+import { renderDashboard } from "./modules/dashboard.js";
 import { renderLibrary } from "./modules/library.js";
 import { renderPoem } from "./modules/reader.js";
 import { renderEditor } from "./modules/editor.js";
@@ -34,6 +35,7 @@ const pageTitle = document.getElementById("page-title");
 const menuButton = document.getElementById("menu-button");
 
 const renderers = {
+  dashboard: renderDashboard,
   biblioteca: renderLibrary,
   poema: renderPoem,
   editor: renderEditor,
