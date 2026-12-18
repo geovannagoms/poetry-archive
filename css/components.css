@@ -638,3 +638,108 @@ a.button {
     align-items: flex-start;
   }
 }
+
+/* ========================================
+   BIBLIOTECA — NOVA ORGANIZAÇÃO
+======================================== */
+
+.library-toolbar {
+  display: block;
+  margin: 2rem 0 2.5rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--color-taupe);
+  border-bottom: 1px solid var(--color-taupe);
+}
+
+.library-count {
+  display: block;
+  width: 100%;
+  margin-bottom: 1.5rem;
+  color: var(--color-brown-soft);
+  font-size: 0.9rem;
+}
+
+.toolbar-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: end;
+}
+
+.toolbar-controls > .sort {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  color: var(--color-brown-soft);
+  font-size: 0.82rem;
+}
+
+.toolbar-controls > .sort:first-child {
+  grid-column: span 2;
+}
+
+.toolbar-controls input,
+.toolbar-controls select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-taupe);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-brown);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.toolbar-controls input:focus,
+.toolbar-controls select:focus {
+  outline: 1px solid var(--color-burgundy);
+  border-color: var(--color-burgundy);
+}
+
+/* Registros do acervo */
+
+.poem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.poem-item {
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--color-taupe);
+  border-radius: var(--radius);
+  background: var(--color-beige);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.poem-item:hover {
+  border-color: var(--color-burgundy);
+  background: var(--color-surface);
+}
+
+.poem-title {
+  margin-bottom: 0.55rem;
+  color: var(--color-brown);
+}
+
+.poem-meta {
+  gap: 0.65rem 1rem;
+  color: var(--color-brown-soft);
+  font-size: 0.82rem;
+}
+
+.poem-actions {
+  gap: 0.6rem;
+}
+
+.poem-actions .button {
+  min-width: 5rem;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.8rem;
+}
+
