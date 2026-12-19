@@ -714,7 +714,9 @@ a.button {
   border: 1px solid var(--color-taupe);
   border-radius: var(--radius);
   background: var(--color-beige);
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .poem-item:hover {
@@ -743,3 +745,62 @@ a.button {
   font-size: 0.8rem;
 }
 
+
+/* ========================================
+   BIBLIOTECA — CABEÇALHO EDITORIAL
+======================================== */
+
+.library-heading {
+  max-width: 48rem;
+  margin-bottom: 1.8rem;
+}
+
+.library-eyebrow {
+  margin-bottom: 0.55rem;
+  color: var(--color-burgundy);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.view .library-heading h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 6vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-brown);
+}
+
+.library-description {
+  max-width: 38rem;
+  margin-top: 0.8rem;
+  color: var(--color-brown-soft);
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.library-heading .library-count {
+  display: inline-block;
+  margin-top: 1.3rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-taupe);
+  color: var(--color-brown-soft);
+  font-size: 0.84rem;
+}
+
+.library-toolbar {
+  margin-top: 0;
+}
+
+@media (max-width: 550px) {
+  .library-heading {
+    margin-bottom: 1.3rem;
+  }
+
+  .library-description {
+    font-size: 0.9rem;
+  }
+}
