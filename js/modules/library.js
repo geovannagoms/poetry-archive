@@ -90,7 +90,7 @@ export async function renderLibrary(view) {
 
   erasById = new Map(eras.map((era) => [era.id, era]));
 
-  view.replaceChildren(el("h2", null, "Biblioteca"));
+  view.replaceChildren(createLibraryHeader());
 
   if (poems.length === 0) {
     const empty = el("div", "empty");
@@ -210,6 +210,18 @@ export async function renderLibrary(view) {
   view.append(toolbarElements.toolbar, list);
 }
 
+// Cabeçalho editorial da biblioteca.
+function createLibraryHeader() {
+  const header = el("header", "library-heading");
+
+  const eyebrow = el("span", "library-eyebrow", "ACERVO DA NANA");
+  const title = el("h2", "library-heading-title", "Biblioteca");
+
+  header.append(eyebrow, title);
+
+  return header;
+}
+
 // Mensagem de erro com botão para tentar novamente.
 function showError(view, message) {
   const retry = el("button", "button button-primary", "Tentar de novo");
@@ -225,7 +237,7 @@ function showError(view, message) {
     retry,
   );
 
-  view.replaceChildren(el("h2", null, "Biblioteca"), box);
+  view.replaceChildren(createLibraryHeader(), box);
 }
 
 // Cria a barra de busca, filtros e ordenação.
@@ -383,9 +395,16 @@ function createSelect(labelText, options, selectedValue, onChange) {
 
 // Cria um select com entidades vindas do banco.
 function createEntitySelect(label, items, selectedValue, onChange) {
+  const placeholders = {
+    Era: "Todas as eras",
+    Categoria: "Todas as categorias",
+    "Palavra-chave": "Todas as palavras-chave",
+    Coleção: "Todas as coleções",
+  };
+
   const options = {
     todos: {
-      label: `Todas as ${label.toLowerCase()}s`,
+      label: placeholders[label] || `Todos: ${label.toLowerCase()}`,
     },
   };
 
