@@ -8,9 +8,7 @@ import {
 } from "../services/poems.js";
 
 import { getAll as getAllVersions } from "../services/poemVersions.js";
-
 import { getById as getEraById } from "../services/eras.js";
-
 import { categories, tags, collections } from "../services/classification.js";
 
 import { el, createEraTag } from "../utils/dom.js";
@@ -48,12 +46,15 @@ export async function renderPoem(view, id) {
   const actions = el("div", "poem-actions");
   actions.append(back, edit);
 
-  const article = el("article");
+  const article = el("article", "poem-article");
 
-  // Preserva as quebras de linha e os espaços do poema.
+  const eyebrow = el("span", "poem-eyebrow", "ACERVO DA NANA");
+
+  const heading = el("h2", "poem-heading", poem.title);
+
   const chips = await createChips(poem);
 
-  article.append(el("h2", "poem-heading", poem.title), meta);
+  article.append(eyebrow, heading, meta);
 
   if (chips.children.length > 0) {
     article.append(chips);
@@ -95,9 +96,7 @@ async function createVersionHistory(poem) {
 
   for (const version of versions) {
     const snapshot = version.snapshot;
-
     const details = el("details", "version-item");
-
     const summary = el("summary", "version-summary");
 
     const versionDate = el(
@@ -115,7 +114,6 @@ async function createVersionHistory(poem) {
     summary.append(versionTitle, versionDate);
 
     const content = el("div", "version-content");
-
     const versionMeta = el("p", "poem-meta");
 
     if (snapshot.original_date) {
@@ -135,7 +133,6 @@ async function createVersionHistory(poem) {
     const oldText = el("div", "poem-text version-text", snapshot.content || "");
 
     content.append(versionMeta, oldText);
-
     details.append(summary, content);
     list.append(details);
   }
@@ -145,8 +142,7 @@ async function createVersionHistory(poem) {
   return section;
 }
 
-// Links para o poema escrito logo antes e logo depois,
-// em ordem cronológica.
+// Links para o poema escrito logo antes e logo depois.
 async function createNeighborNav(poem) {
   const all = (await getAll()).sort(compareChronologically);
 
@@ -187,7 +183,7 @@ function createNeighborLink(poem, label, className) {
   return link;
 }
 
-// Etiquetas de coleção, categorias e palavras-chave do poema.
+// Etiquetas de coleção, categorias e palavras-chave.
 async function createChips(poem) {
   const box = el("div", "chips");
 

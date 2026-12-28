@@ -1,16 +1,24 @@
 import { getAll, STATUS_LABELS } from "../services/poems.js";
-
 import { getAll as getAllEras } from "../services/eras.js";
-
 import { categories, tags, collections } from "../services/classification.js";
-
 import { formatDate } from "../utils/date.js";
 
 export async function renderStatistics(view) {
-  view.replaceChildren(
-    createElement("h2", null, "Estatísticas"),
-    createElement("p", "lead", "Uma visão geral da sua produção literária."),
+  const page = createElement("div", "statistics-page");
+
+  const header = createElement("header", "statistics-heading");
+  header.append(
+    createElement("span", "statistics-eyebrow", "ACERVO DA NANA"),
+    createElement("h2", "statistics-title", "Estatísticas"),
+    createElement(
+      "p",
+      "statistics-description",
+      "Uma visão geral da sua produção literária.",
+    ),
   );
+
+  page.append(header);
+  view.replaceChildren(page);
 
   let poems;
   let eras;
@@ -28,15 +36,13 @@ export async function renderStatistics(view) {
     ]);
   } catch (error) {
     console.error("Erro ao carregar estatísticas:", error);
-    showError(view);
+    showError(page, view);
     return;
   }
 
   if (!poems.length) {
-    view.append(
-      createElement(
-        "div",
-        "empty",
+    page.append(
+      createEmptyState(
         "Ainda não há poemas suficientes para gerar estatísticas.",
       ),
     );
@@ -50,13 +56,14 @@ export async function renderStatistics(view) {
 
   const averageWords = Math.round(totalWords / poems.length);
 
-  const longestPoem = poems.reduce((longest, poem) => {
-    return countWords(poem.content) > countWords(longest.content)
-      ? poem
-      : longest;
-  });
+  const longestPoem = poems.reduce((longest, poem) =>
+    countWords(poem.content) > countWords(longest.content) ? poem : longest,
+  );
 
-  const summary = createElement("div", "summary");
+  const mostRecentPoem = getMostRecentPoem(poems);
+
+  const summary = createElement("section", "statistics-summary");
+  summary.setAttribute("aria-label", "Resumo do acervo");
 
   summary.append(
     createMetric(poems.length, "Poemas"),
@@ -67,41 +74,31 @@ export async function renderStatistics(view) {
     createMetric(allCollections.length, "Coleções"),
   );
 
-  view.append(summary);
+  page.append(summary);
 
-  view.append(
+  const charts = createElement("div", "statistics-charts");
+
+  charts.append(
     createBarSection(
       "Produção ao longo dos anos",
       groupByYear(poems),
       "poemas",
     ),
-  );
-
-  view.append(
     createBarSection(
       "Poemas por era",
       countRelations(poems, eras, (poem) => poem.era_id, "Sem era"),
       "poemas",
     ),
-  );
-
-  view.append(
     createBarSection(
       "Categorias mais utilizadas",
       countManyToMany(poems, allCategories, "category_ids"),
       "poemas",
     ),
-  );
-
-  view.append(
     createBarSection(
       "Palavras-chave mais utilizadas",
       countManyToMany(poems, allTags, "tag_ids").slice(0, 10),
       "poemas",
     ),
-  );
-
-  view.append(
     createBarSection(
       "Poemas por coleção",
       countRelations(
@@ -119,13 +116,14 @@ export async function renderStatistics(view) {
     value: poems.filter((poem) => poem.status === status).length,
   }));
 
-  view.append(createBarSection("Status do acervo", statusCounts, "poemas"));
+  charts.append(createBarSection("Status do acervo", statusCounts, "poemas"));
 
-  const mostRecentPoem = getMostRecentPoem(poems);
-  const records = createElement("section", "stat-section");
+  page.append(charts);
+
+  const records = createElement("section", "statistics-records");
 
   records.append(
-    createElement("h3", null, "Destaques do acervo"),
+    createElement("h3", "statistics-section-title", "Destaques do acervo"),
     createRecord(
       "Poema mais longo",
       longestPoem.title,
@@ -138,7 +136,7 @@ export async function renderStatistics(view) {
     ),
   );
 
-  view.append(records);
+  page.append(records);
 }
 
 function createElement(tag, className, text) {
@@ -156,14 +154,22 @@ function createElement(tag, className, text) {
 }
 
 function createMetric(value, label) {
-  const item = createElement("div", "stat-card");
+  const item = createElement("article", "statistics-metric");
 
   item.append(
-    createElement("p", "summary-value", String(value)),
-    createElement("p", "summary-label", label),
+    createElement("p", "statistics-metric-value", String(value)),
+    createElement("p", "statistics-metric-label", label),
   );
 
   return item;
+}
+
+function createEmptyState(message) {
+  const empty = createElement("div", "statistics-empty");
+
+  empty.append(createElement("p", "statistics-empty-message", message));
+
+  return empty;
 }
 
 function countWords(content) {
@@ -198,17 +204,19 @@ function countRelations(poems, items, getId, missingLabel) {
     });
   }
 
+  let withoutRelation = 0;
+
   for (const poem of poems) {
     const id = getId(poem);
 
     if (id && counts.has(id)) {
       counts.get(id).value += 1;
+    } else {
+      withoutRelation += 1;
     }
   }
 
   const result = [...counts.values()].sort((a, b) => b.value - a.value);
-
-  const withoutRelation = poems.filter((poem) => !getId(poem)).length;
 
   if (withoutRelation) {
     result.push({
@@ -242,15 +250,15 @@ function countManyToMany(poems, items, field) {
 }
 
 function createBarSection(title, items, unit) {
-  const section = createElement("section", "stat-section");
+  const section = createElement("section", "statistics-section");
 
-  section.append(createElement("h3", null, title));
+  section.append(createElement("h3", "statistics-section-title", title));
 
   if (!items.length || items.every((item) => item.value === 0)) {
     section.append(
       createElement(
         "p",
-        "empty-description",
+        "statistics-no-data",
         "Ainda não há dados para esta seção.",
       ),
     );
@@ -258,25 +266,33 @@ function createBarSection(title, items, unit) {
     return section;
   }
 
-  const list = createElement("div", "stat-bars");
-
+  const list = createElement("div", "statistics-bars");
   const maxValue = Math.max(...items.map((item) => item.value), 1);
 
   for (const item of items) {
-    const row = createElement("div", "stat-bar-row");
+    const row = createElement("div", "statistics-bar-row");
 
-    const label = createElement("span", "stat-bar-label", item.label);
+    const label = createElement("span", "statistics-bar-label", item.label);
 
-    const track = createElement("div", "stat-bar-track");
-    const fill = createElement("div", "stat-bar-fill");
+    const track = createElement("div", "statistics-bar-track");
+    const fill = createElement("div", "statistics-bar-fill");
 
-    fill.style.width = `${(item.value / maxValue) * 100}%`;
+    const percentage = (item.value / maxValue) * 100;
+
+    fill.style.width = `${percentage}%`;
+    fill.setAttribute("aria-hidden", "true");
+
+    track.setAttribute("role", "meter");
+    track.setAttribute("aria-label", item.label);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", String(maxValue));
+    track.setAttribute("aria-valuenow", String(item.value));
 
     track.append(fill);
 
     const value = createElement(
       "span",
-      "stat-bar-value",
+      "statistics-bar-value",
       `${item.value} ${unit}`,
     );
 
@@ -290,12 +306,12 @@ function createBarSection(title, items, unit) {
 }
 
 function createRecord(label, title, description) {
-  const record = createElement("div", "stat-record");
+  const record = createElement("article", "statistics-record");
 
   record.append(
-    createElement("p", "stat-record-label", label),
-    createElement("strong", "stat-record-title", title),
-    createElement("span", "stat-record-description", description),
+    createElement("p", "statistics-record-label", label),
+    createElement("strong", "statistics-record-title", title),
+    createElement("span", "statistics-record-description", description),
   );
 
   return record;
@@ -307,16 +323,20 @@ function getMostRecentPoem(poems) {
   })[0];
 }
 
-function showError(view) {
-  const box = createElement("div", "empty");
+function showError(page, view) {
+  const box = createElement("div", "statistics-empty");
 
   box.append(
     createElement(
       "p",
-      "empty-title",
+      "statistics-empty-message",
       "Não foi possível carregar as estatísticas.",
     ),
-    createElement("p", null, "Verifique sua conexão e tente novamente."),
+    createElement(
+      "p",
+      "statistics-error-description",
+      "Verifique sua conexão e tente novamente.",
+    ),
   );
 
   const retry = createElement(
@@ -329,5 +349,5 @@ function showError(view) {
   retry.addEventListener("click", () => renderStatistics(view));
 
   box.append(retry);
-  view.append(box);
+  page.append(box);
 }

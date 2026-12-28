@@ -839,3 +839,312 @@ a.button {
   font-size: 0.9rem;
   line-height: 1.8;
 }
+
+/* Leitura editorial dos poemas */
+
+.poem-article {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 0 2rem;
+}
+
+.poem-article .poem-eyebrow {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--color-burgundy);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.view .poem-article .poem-heading {
+  margin: 0 0 1.2rem;
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 6vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.poem-article .poem-meta {
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--color-taupe);
+  font-size: 0.8rem;
+}
+
+.poem-article .chips {
+  margin-top: 1.2rem;
+}
+
+.poem-article .poem-text {
+  max-width: 38rem;
+  margin: 3rem auto 4rem;
+  font-size: 1.5rem;
+  line-height: 2;
+}
+
+@media (max-width: 550px) {
+  .poem-article {
+    padding-top: 0.5rem;
+  }
+
+  .view .poem-article .poem-heading {
+    font-size: 2.8rem;
+  }
+
+  .poem-article .poem-text {
+    margin-top: 2rem;
+    font-size: 1.3rem;
+  }
+}
+
+/* ========================================
+   ESTATÍSTICAS — ACABAMENTO EDITORIAL
+======================================== */
+
+.statistics-page {
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.statistics-heading {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-taupe);
+}
+
+.statistics-eyebrow {
+  display: block;
+  margin-bottom: 0.7rem;
+  color: var(--color-burgundy);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.statistics-page .statistics-title {
+  margin: 0;
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.statistics-description {
+  margin-top: 0.8rem;
+  color: var(--color-brown-soft);
+  font-size: 0.9rem;
+}
+
+/* Indicadores principais */
+
+.statistics-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-taupe);
+  background: var(--color-taupe);
+}
+
+.statistics-metric {
+  min-width: 0;
+  padding: 1.5rem;
+  background: var(--color-surface);
+}
+
+.statistics-metric-value {
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.statistics-metric-label {
+  margin-top: 0.5rem;
+  color: var(--color-brown-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Gráficos */
+
+.statistics-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.statistics-section {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-taupe);
+  background: var(--color-beige);
+}
+
+.statistics-section-title {
+  margin: 0 0 1.5rem;
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.statistics-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.statistics-bar-row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(4rem, 1.5fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.statistics-bar-label {
+  min-width: 0;
+  color: var(--color-brown-soft);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.statistics-bar-track {
+  height: 5px;
+  overflow: hidden;
+  background: var(--color-taupe);
+}
+
+.statistics-bar-fill {
+  height: 100%;
+  min-width: 2px;
+  background: var(--color-burgundy);
+  transition: width 0.4s ease;
+}
+
+.statistics-bar-value {
+  color: var(--color-brown);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.statistics-no-data {
+  color: var(--color-brown-soft);
+  font-size: 0.85rem;
+}
+
+/* Destaques */
+
+.statistics-records {
+  margin-top: 2.5rem;
+}
+
+.statistics-records > .statistics-section-title {
+  margin-bottom: 1rem;
+}
+
+.statistics-record {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.7fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--color-taupe);
+}
+
+.statistics-record-label {
+  color: var(--color-brown-soft);
+  font-size: 0.75rem;
+}
+
+.statistics-record-title {
+  min-width: 0;
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.statistics-record-description {
+  color: var(--color-brown-soft);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+/* Estados vazios e erros */
+
+.statistics-empty {
+  padding: 2rem;
+  border: 1px solid var(--color-taupe);
+  background: var(--color-beige);
+  text-align: center;
+}
+
+.statistics-empty-message {
+  color: var(--color-brown);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.statistics-error-description {
+  margin: 0.5rem 0 1.2rem;
+  color: var(--color-brown-soft);
+  font-size: 0.85rem;
+}
+
+/* Responsividade */
+
+@media (max-width: 850px) {
+  .statistics-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .statistics-charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .statistics-page {
+    padding-bottom: 2rem;
+  }
+
+  .statistics-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .statistics-metric {
+    padding: 1rem;
+  }
+
+  .statistics-section {
+    padding: 1.1rem;
+  }
+
+  .statistics-bar-row {
+    grid-template-columns: minmax(4rem, 0.9fr) minmax(3rem, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .statistics-record {
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1rem;
+  }
+
+  .statistics-record-label {
+    grid-column: 1 / -1;
+  }
+
+  .statistics-record-description {
+    text-align: right;
+  }
+}
